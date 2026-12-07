@@ -1,0 +1,48 @@
+schema: spec-driven
+
+context: |
+  Language: en
+  All artifacts must be written in en.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  ## Product
+
+  Simon's public portfolio. A single Next.js app that shows experience and
+  projects. The first version is a readable site. A private password page and
+  an AI chat about Simon are later additions in this same app.
+
+  What it is:
+    - A personal site: home, work index, project case studies
+    - Content edited in the repo
+
+  What it is not, yet:
+    - A CMS, database, or user accounts
+    - A password gate
+    - An AI chat
+
+  ## Repository
+
+  src/app/                 — App Router pages
+  src/content/site.ts      — name, role, intro
+  src/content/projects.ts  — project records and case-study copy
+  src/content/experience.ts — roles; home renders this only when it has entries
+  src/components/          — shared layout pieces
+
+  Public routes:
+    /              home
+    /work          project list
+    /work/[slug]   case study, generated from projects.ts
+
+  ## Tech
+
+  Next.js App Router, React, TypeScript, Tailwind CSS 4.
+  No separate backend. Deploy as this one app.
+  Future private routes and /api/chat stay in this app and read src/content/.
+
+rules:
+  proposal:
+    - State what is out of scope
+    - Say whether the change is public pages, content, or a later backend seam
+  tasks:
+    - Name the file or route each task touches
+    - Leave password protection and AI chat out unless the change is explicitly about them
