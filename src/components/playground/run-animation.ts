@@ -66,6 +66,7 @@ export function createRunAnimation(rig: ReturnType<typeof makeTraveler>) {
         + Math.atan2(SHIN*Math.sin(bend), THIGH+SHIN*Math.cos(bend));
       const leg = rig.legs[i];
       leg.hip.rotation.x = hip;
+      leg.hip.rotation.z = 0;
       leg.knee.rotation.x = -bend;
       leg.ankle.rotation.x = footPitch*effort - hip + bend;
 

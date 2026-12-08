@@ -5,7 +5,7 @@ import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { type Group, MathUtils, TextureLoader } from "three";
 import { DistantShores } from "./distant-shores";
 import { DuskSky } from "./dusk-sky";
-import { advanceFlight, createFlight, type Flight } from "./flight";
+import { advanceFlight, cameraHeading, createFlight, easeHeading, type Flight, METERS_PER_FOOT } from "./flight";
 import { poseFlight } from "./flight-animation";
 import { Lake } from "./lake";
 import { createRunAnimation, type Footfall, recordFootfall, RUN_SPEED } from "./run-animation";
@@ -29,11 +29,6 @@ const GROUND_FOLLOW_DELAY = 0.5;
 const FLIGHT_FOLLOW_DELAY = 0.25;
 const TURN_EASE_IN = 0.35;
 const LOOK_RELEASE_DELAY = 0.45;
-
-function easeHeading(current: number, target: number, rate: number, dt: number) {
-  const difference = Math.atan2(Math.sin(target - current), Math.cos(target - current));
-  return current + difference * -Math.expm1(-rate * dt);
-}
 
 function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<Flight>) {
   const canvas = useThree((state) => state.gl.domElement);
@@ -163,7 +158,8 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
         const ramp = MathUtils.smoothstep(input.followTime - dt / 2, 0, TURN_EASE_IN);
         // Keep steering the traveler while the camera eases behind the moving heading.
         if (!airborne) input.movementBasis -= input.across * HELD_TURN_SPEED * ramp * dt;
-        input.yaw = easeHeading(input.yaw, walker.rotation.y, CAMERA_TURN_RATE * ramp, dt);
+        const followYaw = airborne ? cameraHeading(walker.rotation.y, pitch) : walker.rotation.y;
+        input.yaw = easeHeading(input.yaw, followYaw, CAMERA_TURN_RATE * ramp, dt);
       }
     }
     const { x, y, z } = walker.position;
@@ -184,8 +180,13 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
   return controls;
 }
 
-function Walker({ footfall, onFlying }: { footfall: RefObject<Footfall>; onFlying: (flying: boolean) => void }) {
+function Walker({ footfall, onFlying, onHeight }: {
+  footfall: RefObject<Footfall>;
+  onFlying: (flying: boolean) => void;
+  onHeight: (feet: number) => void;
+}) {
   const root = useRef<Group>(null);
+  const lastHeight = useRef(0);
   const textures = useLoader(TextureLoader, [
     "/traveler/hooded-face.webp",
     "/traveler/mantle.webp",
@@ -209,6 +210,11 @@ function Walker({ footfall, onFlying }: { footfall: RefObject<Footfall>; onFlyin
     const motion = flight.current;
     const previousPhase = motion.phase;
     advanceFlight(motion, walker, dt, input);
+    const feet = Math.round(walker.position.y / METERS_PER_FOOT);
+    if (feet !== lastHeight.current) {
+      lastHeight.current = feet;
+      onHeight(feet);
+    }
     if (previousPhase === "ground" && motion.phase === "launch") {
       onFlying(true);
     }
@@ -242,6 +248,7 @@ function Walker({ footfall, onFlying }: { footfall: RefObject<Footfall>; onFlyin
 
 export default function Playground() {
   const [flying, setFlying] = useState(false);
+  const [height, setHeight] = useState(0);
   const footfall = useRef<Footfall>({ count: 0, x: 0, z: 0 });
   return (
     <>
@@ -257,9 +264,13 @@ export default function Playground() {
         <fog attach="fog" args={["#8890a2", 9, 74]} />
         <hemisphereLight args={["#d6dff4", "#9a96a3", 1.35]} />
         <directionalLight position={[-5, 8, 3]} color="#ffdec8" intensity={1.8} />
-        <Walker footfall={footfall} onFlying={setFlying} />
+        <Walker footfall={footfall} onFlying={setFlying} onHeight={setHeight} />
         <Lake footfall={footfall} />
       </Canvas>
+      <div className="pointer-events-none absolute right-5 top-1/2 -translate-y-1/2 rounded-xl bg-white/75 px-3 py-2 text-right text-[#38413f] sm:right-8">
+        <div className="text-xs">Height</div>
+        <div className="font-mono text-base tabular-nums">{height} ft</div>
+      </div>
       <p className="pointer-events-none absolute right-5 bottom-5 rounded-full bg-white/65 px-4 py-2 sm:right-8 sm:bottom-8 text-sm text-[#38413f]">
         {flying
           ? "W/S forward/back · A/D turn · Space climb · C descend"

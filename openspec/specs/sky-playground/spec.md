@@ -70,25 +70,35 @@ While the figure is grounded and no text input is focused, W, A, S, and D SHALL 
 - **THEN** the figure stops walking and remains on the ground
 
 ### Requirement: Flight and gliding
-Pressing Space on the ground SHALL launch the figure about four standing heights and transition into a forward glide. The traveler SHALL tuck its legs during the jump, open its arms and trail its cloak during flight, bank through turns, and bend its legs on touchdown.
+Pressing Space on the ground SHALL launch the figure to the flight ceiling of 30 ft above the lake and transition into a forward glide. The traveler SHALL tuck its legs during the jump, open its arms and trail its cloak during flight, bank through turns, and bend its legs on touchdown.
 
 #### Scenario: Steer in flight
-- **WHEN** the visitor holds W or S in flight
-- **THEN** the figure accelerates forward or backward along its heading
+- **WHEN** the visitor holds W in flight, including while orbiting the camera
+- **THEN** the figure flies toward the camera's current viewing direction, with a shallower descent when looking down. Space and C take priority over the vertical angle
+- **WHEN** the visitor holds S in flight
+- **THEN** the figure accelerates backward along its heading
 - **WHEN** the visitor holds A or D
 - **THEN** the figure turns left or right and the camera starts following after 0.25 seconds unless the visitor is dragging to look
+- **WHEN** the visitor flies forward, backward, or turns without holding Space or C
+- **THEN** the traveler keeps the same raised boots and bent knees as in a hands-off glide
 
 #### Scenario: Climb, glide and land
 - **WHEN** the visitor holds Space or C in flight
-- **THEN** the flight path curves into a climb or descent
+- **THEN** the flight path curves into a climb or descent, and the legs lift behind the traveler, with bent knees in a climb and straighter legs in a dive
+- **WHEN** the figure climbs back to its launch height
+- **THEN** its flight path levels off at the ceiling
 - **WHEN** the visitor releases the controls
-- **THEN** the figure glides forward and gradually loses height
+- **THEN** the figure glides forward and gradually loses height, keeping its boots raised behind it with its knees bent as in a climb
 - **WHEN** the figure reaches the lake
 - **THEN** it lands and resumes ground controls
 
 #### Scenario: Orbit in flight
 - **WHEN** the visitor drags the view while airborne
 - **THEN** the camera can orbit continuously through 360 degrees horizontally and vertically around the figure
+
+#### Scenario: Height above the lake
+- **WHEN** the visitor takes off, flies, or lands
+- **THEN** a readout on the right shows the figure's height above the lake in whole feet, from 0 ft at the surface to 30 ft at the ceiling
 
 ### Requirement: Facing and camera
 The camera SHALL track the figure and look toward it, allowing the visitor to orbit by dragging. While the figure is walking, it SHALL turn to face its direction of travel.

@@ -9,6 +9,9 @@ export function poseFlight(rig: ReturnType<typeof makeTraveler>, flight: Flight,
   const glide = MathUtils.smoothstep(launchProgress, .32, .98) * (1 - flare);
   const impact = Math.sin(Math.PI * landing);
   const breathe = Math.sin(time * 2.8) * glide;
+  // Gliding and climbing both carry the boots high. Diving extends the knees.
+  const raised = glide * flight.legTuck;
+  const dive = glide * flight.legExtension;
   const blend = (rest: number, pose: number) => MathUtils.lerp(rest, pose, weight);
 
   rig.body.position.y = blend(rig.body.position.y, -.12 * impact);
@@ -21,10 +24,13 @@ export function poseFlight(rig: ReturnType<typeof makeTraveler>, flight: Flight,
     const side = i === 0 ? -1 : 1;
     const tuck = (1 - glide) * (1 - flare);
     leg.hip.rotation.x = blend(leg.hip.rotation.x,
-      (.59 + side * .22) * tuck - .32 * glide + .025 * side * breathe + .55 * impact);
+      (.59 + side * .22) * tuck - .32 * glide + .025 * side * breathe + .55 * impact
+      - .52 * raised - 1.03 * dive);
+    leg.hip.rotation.z = side * weight * (.24 * raised + .37 * dive);
     leg.knee.rotation.x = blend(leg.knee.rotation.x,
-      -(.99 + side * .30) * tuck - (.48 + side * .16) * glide - 1.14 * impact);
-    leg.ankle.rotation.x = blend(leg.ankle.rotation.x, -.22 * (1 - flare) + .59 * impact);
+      -(.99 + side * .30) * tuck - (.48 + side * .16) * glide - 1.14 * impact
+      - .65 * raised + .29 * dive);
+    leg.ankle.rotation.x = blend(leg.ankle.rotation.x, -.22 * (1 - flare) + .59 * impact - .2 * dive);
     const { shoulder, elbow } = rig.arms[i];
     shoulder.rotation.z = blend(side * .13, side * (.48 + .65 * glide + .035 * breathe));
     shoulder.rotation.x = blend(shoulder.rotation.x, .42 * tuck - .33 * glide);
