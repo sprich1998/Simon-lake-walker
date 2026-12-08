@@ -1,15 +1,17 @@
 "use client";
 
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { type RefObject, useEffect, useMemo, useRef } from "react";
+import { type RefObject, useEffect, useMemo, useRef, useState } from "react";
 import { type Group, MathUtils, TextureLoader } from "three";
 import { DistantShores } from "./distant-shores";
 import { DuskSky } from "./dusk-sky";
+import { advanceFlight, createFlight, type Flight } from "./flight";
+import { poseFlight } from "./flight-animation";
 import { Lake } from "./lake";
-import { createRunAnimation, type Footfall, RUN_SPEED } from "./run-animation";
+import { createRunAnimation, type Footfall, recordFootfall, RUN_SPEED } from "./run-animation";
 import { makeTraveler } from "./traveler";
 
-const WALK_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD"]);
+const MOVEMENT_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyC"]);
 
 function isEditing(target: EventTarget | null) {
   return target instanceof HTMLElement && (
@@ -23,7 +25,8 @@ const ORBIT_RADIUS = Math.hypot(INITIAL_CAMERA[2], INITIAL_CAMERA[1] - TARGET_HE
 const TRAVELER_TURN_RATE = 10;
 const CAMERA_TURN_RATE = 1.5;
 const HELD_TURN_SPEED = MathUtils.degToRad(55);
-const TURN_FOLLOW_DELAY = 0.5;
+const GROUND_FOLLOW_DELAY = 0.5;
+const FLIGHT_FOLLOW_DELAY = 0.25;
 const TURN_EASE_IN = 0.35;
 const LOOK_RELEASE_DELAY = 0.45;
 
@@ -32,11 +35,11 @@ function easeHeading(current: number, target: number, rate: number, dt: number) 
   return current + difference * -Math.expm1(-rate * dt);
 }
 
-function usePlaygroundControls(root: RefObject<Group | null>) {
+function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<Flight>) {
   const canvas = useThree((state) => state.gl.domElement);
   const controls = useRef({
     across: 0, ahead: 0, yaw: 0, pitch: Math.atan2(INITIAL_CAMERA[1] - TARGET_HEIGHT, INITIAL_CAMERA[2]),
-    movementBasis: 0, dragging: false, followTime: 0,
+    jump: false, climb: 0, movementBasis: 0, dragging: false, followTime: 0,
   });
 
   useEffect(() => {
@@ -57,7 +60,8 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
 
     function clear() {
       held.clear();
-      input.across = input.ahead = 0;
+      input.across = input.ahead = input.climb = 0;
+      input.jump = false;
       endDrag();
       input.followTime = 0;
     }
@@ -67,16 +71,21 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
         clear();
         return;
       }
-      if (!WALK_KEYS.has(event.code) && event.code !== "Space") return;
+      if (!MOVEMENT_KEYS.has(event.code)) return;
       event.preventDefault();
-      if (event.code === "Space") return;
+      if (event.code === "Space" && event.type === "keydown" && !event.repeat && flight.current.phase === "ground") {
+        input.jump = true;
+      }
       if (event.type === "keydown") held.add(event.code);
       else held.delete(event.code);
+      input.climb = Number(held.has("Space")) - Number(held.has("KeyC"));
       const across = Number(held.has("KeyD")) - Number(held.has("KeyA"));
       const ahead = Number(held.has("KeyW")) - Number(held.has("KeyS"));
       if (input.across === across && input.ahead === ahead) return;
       input.movementBasis = input.yaw;
-      if (across !== 0 && across !== input.across) input.followTime = -TURN_FOLLOW_DELAY;
+      if (across !== 0 && across !== input.across) {
+        input.followTime = flight.current.phase === "ground" ? -GROUND_FOLLOW_DELAY : -FLIGHT_FOLLOW_DELAY;
+      }
       input.across = across;
       input.ahead = ahead;
     }
@@ -96,8 +105,8 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
       const turn = (lastX - event.clientX) * sensitivity;
       input.yaw += turn;
       input.movementBasis += turn;
-      // Keep the eye above the lake and away from the overhead singularity.
-      input.pitch = MathUtils.clamp(input.pitch + (event.clientY - lastY) * sensitivity, -.075, 1.2);
+      input.pitch += (event.clientY - lastY) * sensitivity;
+      if (flight.current.phase === "ground") input.pitch = MathUtils.clamp(input.pitch, -.075, 1.2);
       lastX = event.clientX;
       lastY = event.clientY;
     }
@@ -131,12 +140,20 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
       canvas.removeEventListener("pointercancel", onRelease);
       canvas.removeEventListener("lostpointercapture", onRelease);
     };
-  }, [canvas]);
+  }, [canvas, flight]);
 
   useFrame(({ camera }, delta) => {
     const walker = root.current;
     if (!walker) return;
     const input = controls.current;
+    if (input.jump && input.across) input.followTime = Math.max(input.followTime, -FLIGHT_FOLLOW_DELAY);
+    input.jump = false; // The movement frame has consumed this press.
+    const airborne = flight.current.phase === "launch" || flight.current.phase === "glide";
+    if (!airborne) {
+      // Return an inverted orbit to the ground range on touchdown.
+      const wrapped = Math.atan2(Math.sin(input.pitch), Math.cos(input.pitch));
+      input.pitch = MathUtils.damp(wrapped, MathUtils.clamp(wrapped, -.075, 1.2), 9, delta);
+    }
     const { pitch } = input;
     if (input.across !== 0) {
       // Negative time is the pause. Only ease through the part of a frame after it.
@@ -145,24 +162,29 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
       if (!input.dragging && dt > 0) {
         const ramp = MathUtils.smoothstep(input.followTime - dt / 2, 0, TURN_EASE_IN);
         // Keep steering the traveler while the camera eases behind the moving heading.
-        input.movementBasis -= input.across * HELD_TURN_SPEED * ramp * dt;
+        if (!airborne) input.movementBasis -= input.across * HELD_TURN_SPEED * ramp * dt;
         input.yaw = easeHeading(input.yaw, walker.rotation.y, CAMERA_TURN_RATE * ramp, dt);
       }
     }
-    const { x, z } = walker.position;
-    const horizontalRadius = ORBIT_RADIUS * Math.cos(pitch);
+    const { x, y, z } = walker.position;
+    const targetY = y + TARGET_HEIGHT;
+    const sinPitch = Math.sin(pitch);
+    // Pull the eye closer near the water while preserving the full orbit angle.
+    const radius = sinPitch < 0 ? Math.min(ORBIT_RADIUS, (targetY - .08) / -sinPitch) : ORBIT_RADIUS;
+    const horizontalRadius = radius * Math.cos(pitch);
     camera.position.set(
       x + horizontalRadius * Math.sin(input.yaw),
-      TARGET_HEIGHT + ORBIT_RADIUS * Math.sin(pitch),
+      targetY + radius * sinPitch,
       z + horizontalRadius * Math.cos(input.yaw),
     );
-    camera.lookAt(x, TARGET_HEIGHT, z);
+    // Explicit orientation stays continuous through both vertical poles.
+    camera.rotation.set(-pitch, input.yaw, 0, "YXZ");
   }, -0.5);
 
   return controls;
 }
 
-function Walker({ footfall }: { footfall: RefObject<Footfall> }) {
+function Walker({ footfall, onFlying }: { footfall: RefObject<Footfall>; onFlying: (flying: boolean) => void }) {
   const root = useRef<Group>(null);
   const textures = useLoader(TextureLoader, [
     "/traveler/hooded-face.webp",
@@ -175,15 +197,29 @@ function Walker({ footfall }: { footfall: RefObject<Footfall> }) {
   const traveler = useMemo(() => makeTraveler(textures), [textures]);
   const animate = useMemo(() => createRunAnimation(traveler), [traveler]);
   useEffect(() => () => traveler.dispose(), [traveler]);
-  const controls = usePlaygroundControls(root);
+  const flight = useRef(createFlight());
+  const controls = usePlaygroundControls(root, flight);
 
-  useFrame((_, delta) => {
+  useFrame(({ clock }, delta) => {
     if (!root.current) return;
     const walker = root.current;
     const input = controls.current;
     const { ahead, across } = input;
     const dt = Math.min(delta, 0.08);
-    const distance = (ahead !== 0 || across !== 0) ? RUN_SPEED * dt : 0;
+    const motion = flight.current;
+    const previousPhase = motion.phase;
+    advanceFlight(motion, walker, dt, input);
+    if (previousPhase === "ground" && motion.phase === "launch") {
+      onFlying(true);
+    }
+    if (motion.phase === "landing" && previousPhase !== "landing") {
+      recordFootfall(footfall.current, walker.position);
+    }
+    if (previousPhase === "landing" && motion.phase === "ground") {
+      onFlying(false);
+    }
+
+    const distance = motion.phase === "ground" && (ahead || across) ? RUN_SPEED * dt : 0;
     if (distance > 0) {
       const basis = across ? input.movementBasis : input.yaw;
       const heading = basis + Math.atan2(-across, ahead);
@@ -193,7 +229,8 @@ function Walker({ footfall }: { footfall: RefObject<Footfall> }) {
       walker.position.x -= Math.sin(travelYaw) * distance;
       walker.position.z -= Math.cos(travelYaw) * distance;
     }
-    animate(distance, walker.rotation.y, dt, footfall.current);
+    animate(distance, walker.rotation.y, dt, footfall.current, motion.phase !== "ground" || previousPhase === "landing");
+    if (motion.phase !== "ground") poseFlight(traveler, motion, clock.elapsedTime);
   }, -1);
 
   return (
@@ -204,6 +241,7 @@ function Walker({ footfall }: { footfall: RefObject<Footfall> }) {
 }
 
 export default function Playground() {
+  const [flying, setFlying] = useState(false);
   const footfall = useRef<Footfall>({ count: 0, x: 0, z: 0 });
   return (
     <>
@@ -219,11 +257,13 @@ export default function Playground() {
         <fog attach="fog" args={["#8890a2", 9, 74]} />
         <hemisphereLight args={["#d6dff4", "#9a96a3", 1.35]} />
         <directionalLight position={[-5, 8, 3]} color="#ffdec8" intensity={1.8} />
-        <Walker footfall={footfall} />
+        <Walker footfall={footfall} onFlying={setFlying} />
         <Lake footfall={footfall} />
       </Canvas>
       <p className="pointer-events-none absolute right-5 bottom-5 rounded-full bg-white/65 px-4 py-2 sm:right-8 sm:bottom-8 text-sm text-[#38413f]">
-        Run with <span className="font-mono tracking-widest">W A S D</span> · Drag to look
+        {flying
+          ? "W/S forward/back · A/D turn · Space climb · C descend"
+          : "WASD run · Space take off"} · Drag to look
       </p>
     </>
   );

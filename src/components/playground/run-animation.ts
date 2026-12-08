@@ -2,6 +2,12 @@ import { MathUtils, Vector3 } from "three";
 import type { makeTraveler } from "./traveler";
 
 export type Footfall = { count: number; x: number; z: number };
+export function recordFootfall(footfall: Footfall, position: Vector3) {
+  footfall.x = position.x;
+  footfall.z = position.z;
+  footfall.count++;
+}
+
 export const RUN_SPEED = 3.65;
 const CYCLE_LENGTH = 2.16;
 const STANCE = .32;
@@ -20,9 +26,9 @@ export function createRunAnimation(rig: ReturnType<typeof makeTraveler>) {
   let lastYaw = 0;
   const contact = new Vector3();
 
-  return (distance: number, yaw: number, dt: number, footfall: Footfall) => {
+  return (distance: number, yaw: number, dt: number, footfall: Footfall, resetPose = false) => {
     const moving = distance > 0;
-    if (!moving && !movingLastFrame && effort === 0 && wind === 0) return;
+    if (!resetPose && !moving && !movingLastFrame && effort === 0 && wind === 0) return;
     const previousStep = Math.floor(cycle * 2);
     if (moving && !movingLastFrame) cycle = 0;
     cycle += distance / CYCLE_LENGTH;
@@ -64,6 +70,7 @@ export function createRunAnimation(rig: ReturnType<typeof makeTraveler>) {
       leg.ankle.rotation.x = footPitch*effort - hip + bend;
 
       const pump = Math.cos(p*Math.PI*2 - .23);
+      rig.arms[i].shoulder.rotation.z = (i === 0 ? -1 : 1) * .13;
       rig.arms[i].shoulder.rotation.x = (-.20 - .73*pump)*effort;
       rig.arms[i].elbow.rotation.x = .21 + (.98 - .23*pump)*effort;
     }
@@ -72,9 +79,7 @@ export function createRunAnimation(rig: ReturnType<typeof makeTraveler>) {
     if (moving && (!movingLastFrame || step !== previousStep)) {
       const boot = rig.legs[step % 2].ankle;
       boot.localToWorld(contact.set(0, -.888, -.025));
-      footfall.x = contact.x;
-      footfall.z = contact.z;
-      footfall.count++;
+      recordFootfall(footfall, contact);
     }
 
     const turn = Math.atan2(Math.sin(yaw-lastYaw), Math.cos(yaw-lastYaw));

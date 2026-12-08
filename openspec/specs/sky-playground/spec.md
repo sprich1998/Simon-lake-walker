@@ -47,7 +47,7 @@ The playground SHALL show one flat ground under an open sky, and exactly one fig
 - **THEN** no second figure is present
 
 ### Requirement: Camera-relative walking
-While the playground is open and no text input is focused, W, A, S, and D SHALL move the figure relative to the camera: W away from the camera, S toward the camera, A to the camera's left, and D to the camera's right. The figure SHALL stay on the ground. Releasing a key SHALL stop the movement that key caused. The figure MUST NOT jump or fly.
+While the figure is grounded and no text input is focused, W, A, S, and D SHALL move the figure relative to the camera: W away from the camera, S toward the camera, A to the camera's left, and D to the camera's right. Releasing a key SHALL stop the movement that key caused.
 
 #### Scenario: Walk forward
 - **WHEN** the visitor holds W
@@ -69,12 +69,29 @@ While the playground is open and no text input is focused, W, A, S, and D SHALL 
 - **WHEN** the visitor releases every movement key
 - **THEN** the figure stops walking and remains on the ground
 
-#### Scenario: No jump
-- **WHEN** the visitor presses Space
-- **THEN** the figure does not leave the ground
+### Requirement: Flight and gliding
+Pressing Space on the ground SHALL launch the figure about four standing heights and transition into a forward glide. The traveler SHALL tuck its legs during the jump, open its arms and trail its cloak during flight, bank through turns, and bend its legs on touchdown.
+
+#### Scenario: Steer in flight
+- **WHEN** the visitor holds W or S in flight
+- **THEN** the figure accelerates forward or backward along its heading
+- **WHEN** the visitor holds A or D
+- **THEN** the figure turns left or right and the camera starts following after 0.25 seconds unless the visitor is dragging to look
+
+#### Scenario: Climb, glide and land
+- **WHEN** the visitor holds Space or C in flight
+- **THEN** the flight path curves into a climb or descent
+- **WHEN** the visitor releases the controls
+- **THEN** the figure glides forward and gradually loses height
+- **WHEN** the figure reaches the lake
+- **THEN** it lands and resumes ground controls
+
+#### Scenario: Orbit in flight
+- **WHEN** the visitor drags the view while airborne
+- **THEN** the camera can orbit continuously through 360 degrees horizontally and vertically around the figure
 
 ### Requirement: Facing and camera
-The camera SHALL stay behind the figure and look toward it. While the figure is walking, it SHALL turn to face its direction of travel.
+The camera SHALL track the figure and look toward it, allowing the visitor to orbit by dragging. While the figure is walking, it SHALL turn to face its direction of travel.
 
 #### Scenario: Follow camera
 - **WHEN** the figure walks
