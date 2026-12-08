@@ -72,10 +72,21 @@ const lakeShader = {
       vec2 screenStep = (viewMatrix * vec4(slope.x, 0.0, slope.y, 0.0)).xy;
       vec2 uv = mirrorCoord.xy / mirrorCoord.w;
       uv += vec2(screenWind.x, screenWind.z) * 0.34 + 0.043 * screenStep / mirrorCoord.w;
-      vec3 reflected = texture2D(tDiffuse, clamp(uv, 0.0, 1.0)).rgb;
+      // A gently tilted surface spreads fine reflections. Leave some sharp detail
+      // in the middle sample so distant lanterns still read against the shore.
+      float roughness = clamp(gust + 0.45 * length(slope), 0.0, 1.0);
+      vec2 spread = vec2(0.4, 1.6) * roughness / vec2(textureSize(tDiffuse, 0));
+      vec3 reflected = texture2D(tDiffuse, clamp(uv, 0.0, 1.0)).rgb * 0.5
+                     + texture2D(tDiffuse, clamp(uv - spread, 0.0, 1.0)).rgb * 0.25
+                     + texture2D(tDiffuse, clamp(uv + spread, 0.0, 1.0)).rgb * 0.25;
 
-      float incidence = clamp(normalize(cameraPosition - lakePoint).y, 0.0, 1.0);
-      float reflectance = mix(0.91, 0.64, smoothstep(0.0, 0.76, incidence));
+      vec2 tilt = breeze + 0.045 * slope;
+      vec3 normal = normalize(vec3(-tilt.x, 1.0, -tilt.y));
+      float incidence = clamp(dot(normalize(cameraPosition - lakePoint), normal), 0.0, 1.0);
+      // Schlick Fresnel for air to water. Compress the extremes for dusk:
+      // the shore stays luminous and the nearby traveler retains a faint outline.
+      float fresnel = 0.02 + 0.98 * pow(1.0 - incidence, 5.0);
+      float reflectance = mix(0.06, 0.79, fresnel);
       vec3 surface = mix(color, reflected, reflectance);
       // Keep fine wind highlights visible even where the sky is nearly uniform.
       surface *= 1.0 + 2.4 * dot(breeze, vec2(-0.38, 0.93));
@@ -91,7 +102,7 @@ export function Lake({ footfall }: { footfall: RefObject<Footfall> }) {
   const size = useThree((state) => state.size);
   const lake = useMemo(() => new Reflector(new PlaneGeometry(100000, 100000), {
     shader: lakeShader,
-    color: "#25384e",
+    color: "#203344",
     multisample: 0,
   }), []);
   const lastContact = useRef(0);
