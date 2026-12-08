@@ -22,6 +22,7 @@ const INITIAL_CAMERA: [number, number, number] = [0, 1, 5.8];
 const ORBIT_RADIUS = Math.hypot(INITIAL_CAMERA[2], INITIAL_CAMERA[1] - TARGET_HEIGHT);
 const TRAVELER_TURN_RATE = 10;
 const CAMERA_TURN_RATE = 1.5;
+const HELD_TURN_SPEED = MathUtils.degToRad(55);
 const TURN_FOLLOW_DELAY = 0.5;
 const TURN_EASE_IN = 0.35;
 const LOOK_RELEASE_DELAY = 0.45;
@@ -35,7 +36,7 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
   const canvas = useThree((state) => state.gl.domElement);
   const controls = useRef({
     across: 0, ahead: 0, yaw: 0, pitch: Math.atan2(INITIAL_CAMERA[1] - TARGET_HEIGHT, INITIAL_CAMERA[2]),
-    movementBasis: 0, followTurn: false, dragging: false, followTime: 0,
+    movementBasis: 0, dragging: false, followTime: 0,
   });
 
   useEffect(() => {
@@ -58,7 +59,6 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
       held.clear();
       input.across = input.ahead = 0;
       endDrag();
-      input.followTurn = false;
       input.followTime = 0;
     }
 
@@ -75,21 +75,16 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
       const across = Number(held.has("KeyD")) - Number(held.has("KeyA"));
       const ahead = Number(held.has("KeyW")) - Number(held.has("KeyS"));
       if (input.across === across && input.ahead === ahead) return;
-      // Capture the camera's bearing once per chord so automatic follow cannot
-      // keep steering a held A or D into a circle.
       input.movementBasis = input.yaw;
       if (across !== 0 && across !== input.across) input.followTime = -TURN_FOLLOW_DELAY;
       input.across = across;
       input.ahead = ahead;
-      if (across || ahead) input.followTurn = across !== 0;
-      else if (input.dragging || input.followTime <= 0) input.followTurn = false;
     }
 
     function onPress(event: PointerEvent) {
       if (!event.isPrimary || event.button !== 0 || pointerId !== null) return;
       pointerId = event.pointerId;
       input.dragging = true;
-      if (!input.across) input.followTurn = false;
       lastX = event.clientX;
       lastY = event.clientY;
       canvas.setPointerCapture(pointerId);
@@ -143,12 +138,14 @@ function usePlaygroundControls(root: RefObject<Group | null>) {
     if (!walker) return;
     const input = controls.current;
     const { pitch } = input;
-    if (input.followTurn) {
+    if (input.across !== 0) {
       // Negative time is the pause. Only ease through the part of a frame after it.
       input.followTime += delta;
       const dt = Math.min(delta, input.followTime, 0.08);
       if (!input.dragging && dt > 0) {
         const ramp = MathUtils.smoothstep(input.followTime - dt / 2, 0, TURN_EASE_IN);
+        // Keep steering the traveler while the camera eases behind the moving heading.
+        input.movementBasis -= input.across * HELD_TURN_SPEED * ramp * dt;
         input.yaw = easeHeading(input.yaw, walker.rotation.y, CAMERA_TURN_RATE * ramp, dt);
       }
     }
