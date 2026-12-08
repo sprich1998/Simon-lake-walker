@@ -75,8 +75,8 @@ Pressing Space on the ground SHALL launch the figure to the flight ceiling of 30
 #### Scenario: Steer in flight
 - **WHEN** the visitor holds W in flight, including while orbiting the camera
 - **THEN** the figure flies toward the camera's current viewing direction, with a shallower descent when looking down. Space and C take priority over the vertical angle
-- **WHEN** the visitor holds S in flight
-- **THEN** the figure accelerates backward along its heading
+- **WHEN** the visitor holds S in flight, including while orbiting the camera
+- **THEN** the figure accelerates opposite the camera's current viewing direction, with Space and C taking priority over the vertical angle
 - **WHEN** the visitor holds A or D
 - **THEN** the figure turns left or right and the camera starts following after 0.25 seconds unless the visitor is dragging to look
 - **WHEN** the visitor flies forward, backward, or turns without holding Space or C

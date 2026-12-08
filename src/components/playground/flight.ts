@@ -56,9 +56,9 @@ export function advanceFlight(
   flight.legTuck = MathUtils.damp(flight.legTuck, tuck, 6, dt);
   flight.legExtension = MathUtils.damp(flight.legExtension, Math.max(0, -input.climb), 6, dt);
   walker.rotation.y += flight.bank * 2.7 * dt;
-  const forward = input.ahead > 0;
-  const travelYaw = forward ? cameraHeading(input.yaw, input.pitch) : walker.rotation.y;
-  if (forward && !input.across) {
+  const cameraRelative = input.ahead !== 0;
+  const travelYaw = cameraRelative ? cameraHeading(input.yaw, input.pitch) : walker.rotation.y;
+  if (cameraRelative && !input.across) {
     walker.rotation.y = easeHeading(walker.rotation.y, travelYaw, 10, dt);
   }
 
@@ -69,9 +69,9 @@ export function advanceFlight(
     walker.position.y = MAX_HEIGHT * t * (2 - t);
     if (t === 1) flight.phase = "glide";
   } else {
-    const viewRise = -Math.sin(input.pitch);
-    const forwardPitch = Math.asin(viewRise < 0 ? viewRise * FORWARD_DESCENT_SCALE : viewRise);
-    let targetPitch = forward ? forwardPitch : input.ahead ? 0 : -0.07;
+    const viewRise = -input.ahead * Math.sin(input.pitch);
+    const descentScale = input.ahead > 0 && viewRise < 0 ? FORWARD_DESCENT_SCALE : 1;
+    let targetPitch = cameraRelative ? Math.asin(viewRise * descentScale) : -0.07;
     if (input.climb) targetPitch = input.climb > 0 ? 0.65 : -0.73;
     const headroom = MAX_HEIGHT - walker.position.y;
     if (targetPitch > 0) targetPitch *= MathUtils.clamp(headroom / 0.9, 0, 1);
