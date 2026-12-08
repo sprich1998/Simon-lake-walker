@@ -8,6 +8,7 @@ import { DuskSky } from "./dusk-sky";
 import { advanceFlight, cameraHeading, createFlight, easeHeading, type Flight, METERS_PER_FOOT } from "./flight";
 import { poseFlight } from "./flight-animation";
 import { Lake } from "./lake";
+import { PortfolioBuildings } from "./portfolio-buildings";
 import { createRunAnimation, type Footfall, recordFootfall, RUN_SPEED } from "./run-animation";
 import { makeTraveler } from "./traveler";
 
@@ -257,13 +258,14 @@ export default function Playground() {
         camera={{ position: INITIAL_CAMERA, fov: 46, far: 180 }}
         dpr={[1, 2]}
         onCreated={({ camera }) => camera.lookAt(0, 0.8, 0)}
-        aria-label="A black-caped walker on a mirror lake, with forest to the north, a lantern-lit city to the east, and mountains to the south and west"
+        aria-label="A black-caped walker on a mirror lake between three buildings: Career to the northwest, Projects to the east, and About Me to the southwest"
       >
         <DuskSky />
         <DistantShores />
         <fog attach="fog" args={["#8890a2", 9, 74]} />
         <hemisphereLight args={["#d6dff4", "#9a96a3", 1.35]} />
         <directionalLight position={[-5, 8, 3]} color="#ffdec8" intensity={1.8} />
+        <PortfolioBuildings />
         <Walker footfall={footfall} onFlying={setFlying} onHeight={setHeight} />
         <Lake footfall={footfall} />
       </Canvas>
