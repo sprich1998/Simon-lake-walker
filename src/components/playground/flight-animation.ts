@@ -16,7 +16,7 @@ export function poseFlight(rig: ReturnType<typeof makeTraveler>, flight: Flight,
 
   rig.body.position.y = blend(rig.body.position.y, -.12 * impact);
   rig.upper.rotation.x = blend(rig.upper.rotation.x,
-    -.16 - .48 * glide + MathUtils.clamp(flight.speed, -1, 1) * flight.pitch * glide - .22 * impact);
+    -.16 - .48 * glide + flight.pitch * glide - .22 * impact);
   rig.upper.rotation.y *= 1 - weight;
   rig.upper.rotation.z = blend(rig.upper.rotation.z, bank * glide);
 

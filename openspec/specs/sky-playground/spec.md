@@ -75,11 +75,13 @@ Pressing Space on the ground SHALL launch the figure to the flight ceiling of 30
 #### Scenario: Steer in flight
 - **WHEN** the visitor holds W in flight, including while orbiting the camera
 - **THEN** the figure flies toward the camera's current viewing direction, with a shallower descent when looking down. Space and C take priority over the vertical angle
-- **WHEN** the visitor holds S in flight, including while orbiting the camera
-- **THEN** the figure accelerates opposite the camera's current viewing direction, with Space and C taking priority over the vertical angle
+- **WHEN** the visitor holds S while gliding
+- **THEN** the figure holds its horizontal position and sinks one foot per second in the Space climb pose until the landing animation begins
+- **WHEN** the visitor releases S before touchdown
+- **THEN** the figure resumes flight with the remaining controls, or glides forward if none are held
 - **WHEN** the visitor holds A or D
 - **THEN** the figure turns left or right and the camera starts following after 0.25 seconds unless the visitor is dragging to look
-- **WHEN** the visitor flies forward, backward, or turns without holding Space or C
+- **WHEN** the visitor flies forward or turns without holding Space, C, or S
 - **THEN** the traveler keeps the same raised boots and bent knees as in a hands-off glide
 
 #### Scenario: Climb, glide and land

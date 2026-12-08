@@ -35,7 +35,7 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
   const canvas = useThree((state) => state.gl.domElement);
   const controls = useRef({
     across: 0, ahead: 0, yaw: 0, pitch: Math.atan2(INITIAL_CAMERA[1] - TARGET_HEIGHT, INITIAL_CAMERA[2]),
-    jump: false, climb: 0, movementBasis: 0, dragging: false, followTime: 0,
+    jump: false, brake: false, climb: 0, movementBasis: 0, dragging: false, followTime: 0,
   });
 
   useEffect(() => {
@@ -58,6 +58,7 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
       held.clear();
       input.across = input.ahead = input.climb = 0;
       input.jump = false;
+      input.brake = false;
       endDrag();
       input.followTime = 0;
     }
@@ -74,6 +75,7 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
       }
       if (event.type === "keydown") held.add(event.code);
       else held.delete(event.code);
+      input.brake = held.has("KeyS");
       input.climb = Number(held.has("Space")) - Number(held.has("KeyC"));
       const across = Number(held.has("KeyD")) - Number(held.has("KeyA"));
       const ahead = Number(held.has("KeyW")) - Number(held.has("KeyS"));
@@ -275,7 +277,7 @@ export default function Playground() {
       </div>
       <p className="pointer-events-none absolute right-5 bottom-5 rounded-full bg-white/65 px-4 py-2 sm:right-8 sm:bottom-8 text-sm text-[#38413f]">
         {flying
-          ? "W/S forward/back · A/D turn · Space climb · C descend"
+          ? "W forward · S brake · A/D turn · Space climb · C descend"
           : "WASD run · Space take off"} · Drag to look
       </p>
     </>
