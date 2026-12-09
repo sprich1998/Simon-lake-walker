@@ -100,7 +100,9 @@ const lakeShader = {
 export function Lake({ footfall }: { footfall: RefObject<Footfall> }) {
   const surface = useRef<Reflector>(null);
   const size = useThree((state) => state.size);
-  const lake = useMemo(() => new Reflector(new PlaneGeometry(100000, 100000), {
+  // Cover the camera's 180 m far plane without clipping enormous triangles
+  // across the shallow foundations around the lake.
+  const lake = useMemo(() => new Reflector(new PlaneGeometry(400, 400, 8, 8), {
     shader: lakeShader,
     color: "#203344",
     multisample: 0,
@@ -120,8 +122,9 @@ export function Lake({ footfall }: { footfall: RefObject<Footfall> }) {
     lake.geometry.dispose();
   }, [lake]);
 
-  useFrame(({ clock }) => {
+  useFrame(({ clock, camera }) => {
     if (!surface.current) return;
+    surface.current.position.set(camera.position.x, 0, camera.position.z);
     const { uniforms } = surface.current.material as ShaderMaterial;
     uniforms.time.value = clock.elapsedTime;
     const { count, x, z } = footfall.current;

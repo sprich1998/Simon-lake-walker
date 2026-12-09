@@ -263,7 +263,7 @@ export default function Playground() {
         camera={{ position: INITIAL_CAMERA, fov: 46, far: 180 }}
         dpr={[1, 2]}
         onCreated={({ camera }) => camera.lookAt(0, 0.8, 0)}
-        aria-label="A black-caped walker on a mirror lake between three buildings: Career to the northwest, Projects to the east, and About Me to the southwest"
+        aria-label="A black-caped walker on a mirror lake with the Career treehouse village to the northwest, the Projects forge and workshops to the east, and the About Me garden square to the southwest"
       >
         <DuskSky />
         <DistantShores />
