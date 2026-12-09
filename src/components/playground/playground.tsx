@@ -27,7 +27,8 @@ const TRAVELER_TURN_RATE = 10;
 const CAMERA_TURN_RATE = 1.5;
 const HELD_TURN_SPEED = MathUtils.degToRad(55);
 const GROUND_FOLLOW_DELAY = 0.5;
-const FLIGHT_FOLLOW_DELAY = 0.25;
+const FLIGHT_FOLLOW_DELAY = 0;
+const FLIGHT_CAMERA_DISTANCE = 1.6;
 const TURN_EASE_IN = 0.35;
 const LOOK_RELEASE_DELAY = 0.45;
 
@@ -35,7 +36,7 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
   const canvas = useThree((state) => state.gl.domElement);
   const controls = useRef({
     across: 0, ahead: 0, yaw: 0, pitch: Math.atan2(INITIAL_CAMERA[1] - TARGET_HEIGHT, INITIAL_CAMERA[2]),
-    jump: false, brake: false, climb: 0, movementBasis: 0, dragging: false, followTime: 0,
+    jump: false, brake: false, climb: 0, movementBasis: 0, dragging: false, followTime: 0, distance: 1,
   });
 
   useEffect(() => {
@@ -158,7 +159,7 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
       input.followTime += delta;
       const dt = Math.min(delta, input.followTime, 0.08);
       if (!input.dragging && dt > 0) {
-        const ramp = MathUtils.smoothstep(input.followTime - dt / 2, 0, TURN_EASE_IN);
+        const ramp = airborne ? 1 : MathUtils.smoothstep(input.followTime - dt / 2, 0, TURN_EASE_IN);
         // Keep steering the traveler while the camera eases behind the moving heading.
         if (!airborne) input.movementBasis -= input.across * HELD_TURN_SPEED * ramp * dt;
         const followYaw = airborne ? cameraHeading(walker.rotation.y, pitch) : walker.rotation.y;
@@ -168,8 +169,10 @@ function usePlaygroundControls(root: RefObject<Group | null>, flight: RefObject<
     const { x, y, z } = walker.position;
     const targetY = y + TARGET_HEIGHT;
     const sinPitch = Math.sin(pitch);
+    input.distance = MathUtils.damp(input.distance, airborne ? FLIGHT_CAMERA_DISTANCE : 1, 8, delta);
+    const orbit = ORBIT_RADIUS * input.distance;
     // Pull the eye closer near the water while preserving the full orbit angle.
-    const radius = sinPitch < 0 ? Math.min(ORBIT_RADIUS, (targetY - .08) / -sinPitch) : ORBIT_RADIUS;
+    const radius = sinPitch < 0 ? Math.min(orbit, (targetY - .08) / -sinPitch) : orbit;
     const horizontalRadius = radius * Math.cos(pitch);
     camera.position.set(
       x + horizontalRadius * Math.sin(input.yaw),
