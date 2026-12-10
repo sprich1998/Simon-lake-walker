@@ -29,7 +29,6 @@ import {
 
 type Callbacks = {
   event: (event: WorldEvent) => void;
-  hover: (label: string) => void;
   debug: (text: string) => void;
 };
 export class WorldEngine {
@@ -94,7 +93,6 @@ export class WorldEngine {
         item,
         (id) => {
           this.env.hover = id;
-          this.callbacks.hover(id ? item.label : "");
         },
         (target) => this.activate(target.action),
         this.debug,

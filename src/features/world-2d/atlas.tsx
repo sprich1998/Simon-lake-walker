@@ -3,13 +3,13 @@
 import {
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   type ReactNode,
 } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { site } from "@/content/site";
 import { Ambience } from "./ambience";
 import type { WorldEngine } from "./engine";
 import { Icon } from "./icons";
@@ -39,24 +39,25 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
     viewport = useRef<HTMLDivElement>(null);
   const dialog = useRef<HTMLDialogElement>(null),
     guide = useRef<HTMLButtonElement>(null);
+  const pressedInDialog = useRef(false);
   const closeButton = useRef<HTMLButtonElement>(null),
     returnFocus = useRef<HTMLElement | null>(null);
   const engine = useRef<WorldEngine | null>(null),
     ambience = useRef<Ambience | null>(null);
   const debugText = useRef<HTMLOutputElement>(null);
   const [sheet, setSheet] = useState<Sheet | null>(null),
-    [sound, setSound] = useState(false);
+    [sound, setSound] = useState(true);
   const [quality, setQuality] = useState<Quality>("high"),
     qualityRef = useRef<Quality>("high");
   const [ready, setReady] = useState(false),
     [debug, setDebug] = useState(false);
-  const [label, setLabel] = useState(""),
-    [message, setMessage] = useState("");
+  const [message, setMessage] = useState("");
   const paused = useRef(false);
   const [enabled, setEnabled] = useState(new Set(effects));
 
   const open = useCallback((page: Sheet) => {
     if (!dialog.current?.open) {
+      pressedInDialog.current = false;
       const focus = document.activeElement;
       returnFocus.current =
         focus instanceof HTMLElement && focus !== document.body
@@ -126,7 +127,6 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
           container,
           {
             event: receive,
-            hover: setLabel,
             debug: (text) => {
               if (debugText.current) debugText.current.textContent = text;
             },
@@ -153,8 +153,6 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
       container.removeEventListener("worldlost", fallback);
       world?.destroy();
       engine.current = null;
-      ambience.current?.destroy();
-      ambience.current = null;
     };
   }, [receive]);
 
@@ -195,151 +193,98 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
       localStorage.setItem("atlas-quality", level);
     } catch {}
   }
-  async function toggleSound() {
-    if (ambience.current) {
-      ambience.current.destroy();
-      ambience.current = null;
-      setSound(false);
-    } else {
-      try {
-        const audio = new Ambience();
-        ambience.current = audio;
-        await audio.start();
-        if (ambience.current === audio) setSound(true);
-      } catch {
-        ambience.current?.destroy();
+  const createAmbience = useEffectEvent(() => new Ambience(sound));
+
+  useEffect(() => {
+    try {
+      const audio = createAmbience();
+      ambience.current = audio;
+      return () => {
+        audio.destroy();
         ambience.current = null;
-        setMessage("Audio is unavailable in this browser.");
-      }
+      };
+    } catch {
+      // Web Audio can be unavailable even when the illustrated map is usable.
     }
+  }, []);
+
+  function toggleSound() {
+    const enabled = !sound;
+    ambience.current?.setEnabled(enabled);
+    setSound(enabled);
+    if (enabled && !ambience.current)
+      setMessage("Audio is unavailable in this browser.");
   }
   const isChapter = sheet !== null && sheet in chapters;
   return (
     <main className="atlas">
-      <header className="atlas-header">
-        <h1>
-          <Icon name="compass" size={32} />
-          <span>Simon’s Atlas</span>
-        </h1>
-        <nav aria-label="Professional links">
-          <a href="/cv">CV</a>
-          <a href={site.contact[2].href}>
-            GitHub <span>↗</span>
-          </a>
-          <a href={site.contact[0].href}>
-            Contact <span>↗</span>
-          </a>
-        </nav>
-      </header>
-      <div className="map-frame">
-        <div
-          ref={viewport}
-          className="map-viewport"
-          aria-label="Illustrated village"
-        >
-          <div className="map-art">
-            <picture>
-              <img
-                className="map-poster"
-                src={art.background}
-                width={art.width}
-                height={art.height}
-                fetchPriority="high"
-                alt="Simon’s lantern-lit village beneath an ancient tree, with five portfolio buildings, a traveler and cat, and a distant castle."
-              />
-            </picture>
-            <div ref={host} className="map-canvas" aria-hidden="true" />
-            {!ready && (
-              <svg
-                className="map-hit"
-                viewBox={"0 0 " + art.width + " " + art.height}
-                aria-hidden="true"
-              >
-                {landmarks.map(({ id, action, area, label }) => {
-                  const props = {
-                    onClick: () => activate(action),
-                    onPointerEnter: () => setLabel(label),
-                    onPointerLeave: () => setLabel(""),
-                  };
-                  if (area.type === "rect")
-                    return <rect key={id} {...props} {...area} />;
-                  if (area.type === "circle")
-                    return (
-                      <circle
-                        key={id}
-                        {...props}
-                        cx={area.x}
-                        cy={area.y}
-                        r={area.radius}
-                      />
-                    );
+      <h1 className="sr-only">Simon’s Atlas</h1>
+      <button
+        ref={guide}
+        className="keyboard-guide"
+        onClick={() => open("guide")}
+      >
+        Open field guide
+      </button>
+      <div
+        ref={viewport}
+        className="map-viewport"
+        aria-label="Illustrated village"
+      >
+        <div className="map-art">
+          <picture>
+            <img
+              className="map-poster"
+              src={art.background}
+              width={art.width}
+              height={art.height}
+              fetchPriority="high"
+              alt="Simon’s lantern-lit village beneath an ancient tree, with five portfolio buildings, a traveler and cat, and a distant castle."
+            />
+          </picture>
+          <div ref={host} className="map-canvas" aria-hidden="true" />
+          {!ready && (
+            <svg
+              className="map-hit"
+              viewBox={"0 0 " + art.width + " " + art.height}
+              aria-hidden="true"
+            >
+              {landmarks.map(({ id, action, area }) => {
+                const props = {
+                  onClick: () => activate(action),
+                };
+                if (area.type === "rect")
+                  return <rect key={id} {...props} {...area} />;
+                if (area.type === "circle")
                   return (
-                    <polygon
+                    <circle
                       key={id}
                       {...props}
-                      points={area.points.join(" ")}
+                      cx={area.x}
+                      cy={area.y}
+                      r={area.radius}
                     />
                   );
-                })}
-              </svg>
-            )}
-          </div>
+                return (
+                  <polygon key={id} {...props} points={area.points.join(" ")} />
+                );
+              })}
+            </svg>
+          )}
         </div>
-        <i className="frame-corner nw" />
-        <i className="frame-corner ne" />
-        <i className="frame-corner sw" />
-        <i className="frame-corner se" />
-        {debug && <output ref={debugText} className="world-debug" />}
       </div>
-      <footer className="atlas-dock">
-        <button
-          ref={guide}
-          onClick={() => open("guide")}
-          className="guide-button"
-        >
-          <Icon name="book" />
-          Field guide
-        </button>
-        <span className="atlas-hint" aria-live="polite">
-          {message || label || "Select a landmark to explore"}
-        </span>
-        <div className="atlas-tools">
-          <button
-            aria-label={sound ? "Mute ambience" : "Enable ambience"}
-            aria-pressed={sound}
-            title={sound ? "Mute ambience" : "Enable ambience"}
-            onClick={toggleSound}
-          >
-            <Icon name={sound ? "sound" : "mute"} />
-          </button>
-          <button
-            aria-label="World settings"
-            title="World settings"
-            onClick={() => open("settings")}
-          >
-            <Icon name="sliders" />
-          </button>
-          <a
-            href="/play"
-            onClick={(e) => {
-              if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
-                e.preventDefault();
-                activate("play");
-              }
-            }}
-          >
-            <Icon name="portal" />
-            Playground <Icon name="arrow" size={15} />
-          </a>
-        </div>
-      </footer>
-      <nav aria-label="Village landmarks" className="mobile-guide">
-        {(Object.keys(chapters) as Chapter[]).map((key) => (
-          <button key={key} onClick={() => open(key)}>
-            {chapters[key]} <span>↗</span>
-          </button>
-        ))}
-      </nav>
+      {debug && <output ref={debugText} className="world-debug" />}
+      <span className="sr-only" role="status">
+        {message}
+      </span>
+      <button
+        className="sound-toggle"
+        aria-label={sound ? "Mute sound" : "Unmute sound"}
+        title={sound ? "Mute sound" : "Unmute sound"}
+        onClick={toggleSound}
+      >
+        <Icon name={sound ? "sound" : "mute"} size={21} />
+      </button>
       <dialog
         ref={dialog}
         className="atlas-dialog"
@@ -348,7 +293,16 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
           setSheet(null);
           returnFocus.current?.focus({ preventScroll: true });
         }}
+        onClickCapture={(e) => {
+          // A touch ending on the canvas can synthesize a click inside the newly opened dialog.
+          if (e.detail > 0 && !pressedInDialog.current) {
+            e.preventDefault();
+            e.stopPropagation();
+          }
+          pressedInDialog.current = false;
+        }}
         onPointerDown={(e) => {
+          pressedInDialog.current = true;
           if (e.target === e.currentTarget) {
             const r = e.currentTarget.getBoundingClientRect();
             if (
@@ -393,6 +347,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
                 ))}
               </div>
               <div className="entry-links">
+                <button onClick={() => open("settings")}>World settings</button>
                 <a href="/cv">CV →</a>
                 <Link href="/work">Work index →</Link>
                 <a href="/play">3D playground →</a>
