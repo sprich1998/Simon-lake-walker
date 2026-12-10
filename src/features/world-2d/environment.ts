@@ -202,9 +202,9 @@ export function environmentObjects(
   texture: Texture,
 ): SceneObject[] {
   const firelight = glow(texture, 1234, 749, 0xff8526);
-  const orb = glow(texture, 1191, 351, 0xffc675);
-  const star = glow(texture, 1188, 295, 0xffdb9e);
-  const trophy = glow(texture, 1113, 528, 0xffd26e);
+  const orb = glow(texture, 1150, 351, 0xffc675);
+  const star = glow(texture, 1210, 182, 0xffdb9e);
+  const mailLamp = glow(texture, 1177, 505, 0xffd26e);
   const music = glow(texture, 257, 583, 0xffc471);
   return [
     ...windPatches.map((rect) => surface(base, rect, "wind")),
@@ -224,26 +224,26 @@ export function environmentObjects(
       effect: "lights",
       update(e) {
         orb.setSize(104 + 6 * Math.sin(e.time * 1.7));
-        orb.alpha = e.hover === "projects" ? 0.36 : 0.14;
+        orb.alpha = e.hover === "career" ? 0.36 : 0.14;
       },
     },
     {
       node: star,
       effect: "lights",
       update(e, dt) {
-        star.rotation += dt * (e.hover === "projects" ? 2.6 : 0.75);
+        star.rotation += dt * (e.hover === "career" ? 2.6 : 0.75);
         star.setSize(49, 6);
-        star.y = 297 + Math.sin(e.time) * 2;
+        star.y = 182 + Math.sin(e.time) * 2;
         star.alpha = 0.76;
       },
     },
     {
-      node: trophy,
+      node: mailLamp,
       effect: "lights",
       update(e) {
-        trophy.setSize(66);
-        trophy.alpha =
-          (e.hover === "achievements" ? 0.42 : 0.12) +
+        mailLamp.setSize(66);
+        mailLamp.alpha =
+          (e.hover === "postOffice" ? 0.42 : 0.12) +
           0.05 * Math.sin(e.time * 2);
       },
     },

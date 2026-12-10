@@ -22,38 +22,61 @@ export function Entry({ chapter }: { chapter: Chapter }) {
           </div>
         </>
       );
-    case "projects":
-      return projects.map((project) => (
-        <article key={project.slug}>
-          {project.screenshot && (
-            <picture>
-              <img src={project.screenshot.src} alt={project.screenshot.alt} />
-            </picture>
-          )}
-          <h3>{project.title}</h3>
-          <p>{project.summary}</p>
-          <p className="entry-stack">{project.stack.join(" · ")}</p>
+    case "career":
+      return (
+        <>
+          {experience.map((role) => (
+            <article key={role.organization}>
+              <p className="entry-stack">
+                {[role.start, role.end].filter(Boolean).join(" — ")}
+              </p>
+              <h3>{role.organization}</h3>
+              <p>{role.title}</p>
+              <p>{role.summary}</p>
+            </article>
+          ))}
+          <h3>Selected projects</h3>
+          {projects.map((project) => (
+            <article key={project.slug}>
+              {project.screenshot && (
+                <picture>
+                  <img
+                    src={project.screenshot.src}
+                    alt={project.screenshot.alt}
+                  />
+                </picture>
+              )}
+              <h3>{project.title}</h3>
+              <p>{project.summary}</p>
+              <p className="entry-stack">{project.stack.join(" · ")}</p>
+              <div className="entry-links">
+                <Link href={"/work/" + project.slug}>Read case study →</Link>
+                {project.links.map((link) => (
+                  <a key={link.href} href={link.href}>
+                    {link.label} ↗
+                  </a>
+                ))}
+              </div>
+            </article>
+          ))}
           <div className="entry-links">
-            <Link href={"/work/" + project.slug}>Read case study →</Link>
-            {project.links.map((link) => (
+            <Link href="/cv">Read my CV →</Link>
+          </div>
+        </>
+      );
+    case "postOffice":
+      return (
+        <>
+          <p>Get in touch with Simon.</p>
+          <div className="entry-links">
+            {site.contact.map((link) => (
               <a key={link.href} href={link.href}>
                 {link.label} ↗
               </a>
             ))}
           </div>
-        </article>
-      ));
-    case "achievements":
-      return experience.map((role) => (
-        <article key={role.organization}>
-          <p className="entry-stack">
-            {[role.start, role.end].filter(Boolean).join(" — ")}
-          </p>
-          <h3>{role.organization}</h3>
-          <p>{role.title}</p>
-          <p>{role.summary}</p>
-        </article>
-      ));
+        </>
+      );
     case "creativity":
       return (
         <>

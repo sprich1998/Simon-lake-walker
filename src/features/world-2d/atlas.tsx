@@ -26,10 +26,10 @@ import {
 
 type Sheet = Chapter | "guide" | "settings";
 const captions: Record<Chapter, string> = {
-  about: "The scribe’s house",
-  projects: "The orrery",
+  about: "The balcony bedroom",
+  career: "The observatory",
   creativity: "The workshop",
-  achievements: "The trophy hall",
+  postOffice: "The village mailroom",
   adventure: "The campsite",
 };
 

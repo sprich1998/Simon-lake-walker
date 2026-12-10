@@ -12,9 +12,9 @@ export const art = {
 
 export const chapters = {
   about: "About me",
-  projects: "Projects",
+  career: "Career",
   creativity: "Creativity",
-  achievements: "Achievements",
+  postOffice: "Post Office",
   adventure: "Adventure",
 } as const;
 export type Chapter = keyof typeof chapters;
@@ -69,8 +69,11 @@ export const landmarks: Landmark[] = [
     "about",
     "About me",
     "about",
-    [0, 195, 157, 107, 302, 83, 368, 179, 454, 228, 426, 386, 159, 405, 0, 326],
-    [290, 208],
+    [
+      0, 225, 86, 152, 87, 115, 112, 113, 128, 146, 290, 71, 325, 33, 359, 110,
+      420, 185, 490, 231, 466, 275, 450, 397, 323, 387, 139, 414, 0, 365,
+    ],
+    [306, 198],
   ),
   polygon(
     "observatory",
@@ -80,14 +83,15 @@ export const landmarks: Landmark[] = [
     [716, 370],
   ),
   polygon(
-    "projects",
-    "Projects",
-    "projects",
+    "career",
+    "Career",
+    "career",
     [
-      965, 274, 1071, 234, 1187, 156, 1251, 199, 1323, 245, 1407, 261, 1381,
-      412, 1011, 427,
+      963, 276, 1004, 232, 1012, 195, 1102, 174, 1130, 125, 1187, 95, 1239, 98,
+      1278, 120, 1347, 92, 1358, 116, 1312, 151, 1339, 200, 1381, 220, 1410,
+      268, 1390, 405, 1276, 411, 1101, 374, 977, 412,
     ],
-    [1195, 252],
+    [1210, 231],
   ),
   polygon(
     "creativity",
@@ -97,11 +101,14 @@ export const landmarks: Landmark[] = [
     [301, 474],
   ),
   polygon(
-    "achievements",
-    "Achievements",
-    "achievements",
-    [947, 467, 1086, 416, 1141, 413, 1286, 469, 1260, 577, 1142, 592, 965, 611],
-    [1111, 467],
+    "postOffice",
+    "Post Office",
+    "postOffice",
+    [
+      856, 465, 961, 428, 1093, 374, 1191, 412, 1305, 453, 1280, 575, 1150, 580,
+      1105, 619, 892, 628, 892, 526, 874, 517,
+    ],
+    [1092, 454],
   ),
   polygon(
     "adventure",
@@ -147,9 +154,9 @@ export const landmarks: Landmark[] = [
     label,
     action: (
       [
-        "projects",
+        "career",
         "about",
-        "projects",
+        "career",
         "play",
         "creativity",
         "adventure",
@@ -162,12 +169,12 @@ export const landmarks: Landmark[] = [
 ];
 
 export const lights = [
-  [82, 394],
-  [430, 367],
-  [451, 324],
+  [102, 417],
+  [292, 264],
+  [463, 282],
   [688, 510],
   [781, 580],
-  [945, 560],
+  [1014, 507],
   [1399, 376],
   [1423, 481],
   [1341, 553],
