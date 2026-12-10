@@ -12,6 +12,7 @@ export type Project = {
   problem: string;
   built: string;
   outcome: string;
+  screenshot?: { src: string; alt: string };
   links: ProjectLink[];
 };
 
