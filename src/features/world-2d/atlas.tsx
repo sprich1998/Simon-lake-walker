@@ -17,6 +17,7 @@ import {
   art,
   chapters,
   effects,
+  frames,
   landmarks,
   type Action,
   type Chapter,
@@ -40,6 +41,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
     guide = useRef<HTMLButtonElement>(null);
   const pressedInDialog = useRef(false);
   const closeButton = useRef<HTMLButtonElement>(null),
+    backButton = useRef<HTMLButtonElement>(null),
     returnFocus = useRef<HTMLElement | null>(null);
   const engine = useRef<WorldEngine | null>(null),
     ambience = useRef<Ambience | null>(null);
@@ -64,7 +66,6 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
           : guide.current;
     }
     setSheet(page);
-    closeButton.current?.focus();
   }, []);
 
   const receive = useCallback(
@@ -164,7 +165,10 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
     const modal = dialog.current;
     if (sheet && modal && !modal.open) modal.showModal();
     else if (!sheet && modal?.open) modal.close();
-    if (sheet && modal) modal.scrollTop = 0;
+    if (!sheet || !modal) return;
+    modal.scrollTop = 0;
+    const focus = sheet in chapters ? backButton : closeButton;
+    focus.current?.focus();
   }, [sheet]);
 
   useEffect(() => {
@@ -290,7 +294,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
       </button>
       <dialog
         ref={dialog}
-        className="atlas-dialog"
+        className={isChapter ? "atlas-dialog building-screen" : "atlas-dialog"}
         aria-labelledby="entry-title"
         onClose={() => {
           setSheet(null);
@@ -318,110 +322,135 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
           }
         }}
       >
-        <div className="entry-bar">
-          <span>
-            <Icon name="book" size={16} /> Field guide
-          </span>
-          <button
-            ref={closeButton}
-            autoFocus
-            aria-label="Close dialog"
-            onClick={() => setSheet(null)}
-          >
-            <Icon name="close" />
-          </button>
-        </div>
-        <div className="entry-body">
-          {isChapter && (
-            <>
-              <p className="entry-caption">{captions[sheet as Chapter]}</p>
-              <h2 id="entry-title">{chapters[sheet as Chapter]}</h2>
-              {entries[sheet as Chapter]}
-            </>
-          )}
-          {sheet === "guide" && (
-            <>
-              <h2 id="entry-title">Village landmarks</h2>
-              <div className="chapter-list">
-                {(Object.keys(chapters) as Chapter[]).map((key) => (
-                  <button key={key} onClick={() => open(key)}>
-                    {chapters[key]} <Icon name="arrow" />
-                  </button>
-                ))}
-                <Link href="/blog">
-                  Blog <Icon name="arrow" />
-                </Link>
+        {isChapter ? (
+          <>
+            <img
+              className="building-painting"
+              src={art.background}
+              width={art.width}
+              height={art.height}
+              alt={`The village, framed on ${captions[sheet as Chapter].toLowerCase()}`}
+              style={{ objectPosition: frames[sheet as Chapter] }}
+            />
+            <div className="building-shade" aria-hidden="true" />
+            <div className="building-panel">
+              <button
+                ref={backButton}
+                className="building-back"
+                autoFocus
+                onClick={() => setSheet(null)}
+              >
+                <Icon name="arrow" />
+                Back
+              </button>
+              <div className="entry-body">
+                <p className="entry-caption">{captions[sheet as Chapter]}</p>
+                <h2 id="entry-title">{chapters[sheet as Chapter]}</h2>
+                {entries[sheet as Chapter]}
               </div>
-              <div className="entry-links">
-                <button onClick={() => open("settings")}>World settings</button>
-                <a href="/cv">CV →</a>
-                <Link href="/work">Work index →</Link>
-                <a href="/play">3D playground →</a>
-              </div>
-              <div className="companion-actions">
-                <button
-                  onClick={() => {
-                    setSheet(null);
-                    activate("pet");
-                  }}
-                >
-                  Pet the cat
-                </button>
-                <button
-                  onClick={() => {
-                    setSheet(null);
-                    activate("cat");
-                  }}
-                >
-                  Greet the cat
-                </button>
-              </div>
-            </>
-          )}
-          {sheet === "settings" && (
-            <>
-              <h2 id="entry-title">World settings</h2>
-              <fieldset>
-                <legend>Graphics quality</legend>
-                <div className="quality-options">
-                  {(["low", "medium", "high"] as const).map((level) => (
-                    <label key={level}>
-                      <input
-                        type="radio"
-                        name="quality"
-                        checked={quality === level}
-                        onChange={() => changeQuality(level)}
-                      />
-                      {level}
-                    </label>
-                  ))}
-                </div>
-              </fieldset>
-              {debug && (
-                <fieldset>
-                  <legend>Scene effects</legend>
-                  {effects.map((effect) => (
-                    <label key={effect}>
-                      <input
-                        type="checkbox"
-                        checked={enabled.has(effect)}
-                        onChange={(e) => {
-                          const on = e.target.checked;
-                          const next = new Set(enabled);
-                          if (on) next.add(effect);
-                          else next.delete(effect);
-                          setEnabled(next);
-                          engine.current?.toggle(effect, on);
-                        }}
-                      />
-                      {effect}
-                    </label>
-                  ))}
-                </fieldset>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="entry-bar">
+              <span>
+                <Icon name="book" size={16} /> Field guide
+              </span>
+              <button
+                ref={closeButton}
+                autoFocus
+                aria-label="Close dialog"
+                onClick={() => setSheet(null)}
+              >
+                <Icon name="close" />
+              </button>
+            </div>
+            <div className="entry-body">
+              {sheet === "guide" && (
+                <>
+                  <h2 id="entry-title">Village landmarks</h2>
+                  <div className="chapter-list">
+                    {(Object.keys(chapters) as Chapter[]).map((key) => (
+                      <button key={key} onClick={() => open(key)}>
+                        {chapters[key]} <Icon name="arrow" />
+                      </button>
+                    ))}
+                    <Link href="/blog">
+                      Blog <Icon name="arrow" />
+                    </Link>
+                  </div>
+                  <div className="entry-links">
+                    <button onClick={() => open("settings")}>World settings</button>
+                    <a href="/cv">CV →</a>
+                    <Link href="/work">Work index →</Link>
+                    <a href="/play">3D playground →</a>
+                  </div>
+                  <div className="companion-actions">
+                    <button
+                      onClick={() => {
+                        setSheet(null);
+                        activate("pet");
+                      }}
+                    >
+                      Pet the cat
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSheet(null);
+                        activate("cat");
+                      }}
+                    >
+                      Greet the cat
+                    </button>
+                  </div>
+                </>
               )}
-            </>
-          )}
-        </div>
+              {sheet === "settings" && (
+                <>
+                  <h2 id="entry-title">World settings</h2>
+                  <fieldset>
+                    <legend>Graphics quality</legend>
+                    <div className="quality-options">
+                      {(["low", "medium", "high"] as const).map((level) => (
+                        <label key={level}>
+                          <input
+                            type="radio"
+                            name="quality"
+                            checked={quality === level}
+                            onChange={() => changeQuality(level)}
+                          />
+                          {level}
+                        </label>
+                      ))}
+                    </div>
+                  </fieldset>
+                  {debug && (
+                    <fieldset>
+                      <legend>Scene effects</legend>
+                      {effects.map((effect) => (
+                        <label key={effect}>
+                          <input
+                            type="checkbox"
+                            checked={enabled.has(effect)}
+                            onChange={(e) => {
+                              const on = e.target.checked;
+                              const next = new Set(enabled);
+                              if (on) next.add(effect);
+                              else next.delete(effect);
+                              setEnabled(next);
+                              engine.current?.toggle(effect, on);
+                            }}
+                          />
+                          {effect}
+                        </label>
+                      ))}
+                    </fieldset>
+                  )}
+                </>
+              )}
+            </div>
+          </>
+        )}
       </dialog>
       <noscript>
         <section className="static-entries">

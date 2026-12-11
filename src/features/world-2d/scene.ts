@@ -159,6 +159,21 @@ export const landmarks: Landmark[] = [
   })),
 ];
 
+function framePosition(chapter: Chapter) {
+  const landmark = landmarks.find((item) => item.id === chapter);
+  if (!landmark) throw new Error(`Missing landmark for ${chapter}`);
+  const x = Math.round((landmark.anchor[0] / art.width) * 100);
+  const y = Math.round((landmark.anchor[1] / art.height) * 100);
+  return `${x}% ${y}%`;
+}
+
+export const frames: Record<Chapter, string> = {
+  about: framePosition("about"),
+  career: framePosition("career"),
+  creation: framePosition("creation"),
+  postOffice: framePosition("postOffice"),
+};
+
 export const lights = [
   [102, 417],
   [292, 264],
