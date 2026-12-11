@@ -13,15 +13,14 @@ export const art = {
 export const chapters = {
   about: "About me",
   career: "Career",
-  creativity: "Creativity",
+  creation: "Creation",
   postOffice: "Post Office",
-  adventure: "Adventure",
 } as const;
 export type Chapter = keyof typeof chapters;
-export type Action = Chapter | "play" | "pet" | "cat" | "guide";
+export type Action = Chapter | "blog" | "play" | "pet" | "cat" | "guide";
 export type WorldEvent =
   | { type: "chapter"; chapter: Chapter }
-  | { type: "play" | "guide" | "pet" | "cat" };
+  | { type: "blog" | "play" | "guide" | "pet" | "cat" };
 export type Quality = "low" | "medium" | "high";
 export const effects = [
   "fire",
@@ -94,9 +93,9 @@ export const landmarks: Landmark[] = [
     [1210, 231],
   ),
   polygon(
-    "creativity",
-    "Creativity",
-    "creativity",
+    "creation",
+    "Creation",
+    "creation",
     [0, 465, 121, 439, 302, 399, 493, 466, 474, 669, 201, 695, 0, 663],
     [301, 474],
   ),
@@ -111,9 +110,9 @@ export const landmarks: Landmark[] = [
     [1092, 454],
   ),
   polygon(
-    "adventure",
-    "Adventure",
-    "adventure",
+    "blog",
+    "Blog",
+    "blog",
     [
       1083, 675, 1132, 582, 1317, 576, 1417, 510, 1650, 695, 1644, 786, 1373,
       813, 1101, 785,
@@ -142,8 +141,8 @@ export const landmarks: Landmark[] = [
   ),
   {
     id: "fire",
-    label: "Sit by the fire",
-    action: "adventure",
+    label: "Read the blog",
+    action: "blog",
     area: { type: "circle", x: 1234, y: 748, radius: 49 },
     anchor: [1234, 746],
   },
@@ -153,15 +152,7 @@ export const landmarks: Landmark[] = [
     id: label.toLowerCase(),
     label,
     action: (
-      [
-        "career",
-        "about",
-        "career",
-        "play",
-        "creativity",
-        "adventure",
-        "adventure",
-      ] as const
+      ["career", "about", "career", "play", "creation", "blog", "blog"] as const
     )[i],
     area: { type: "rect", x: 1500, y: 311 + i * 39.8, width: 153, height: 37 },
     anchor: [1577, 332 + i * 39.8],

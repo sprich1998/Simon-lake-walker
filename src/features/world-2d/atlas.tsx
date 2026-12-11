@@ -28,9 +28,8 @@ type Sheet = Chapter | "guide" | "settings";
 const captions: Record<Chapter, string> = {
   about: "The balcony bedroom",
   career: "The observatory",
-  creativity: "The workshop",
+  creation: "The workshop",
   postOffice: "The village mailroom",
-  adventure: "The campsite",
 };
 
 export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
@@ -73,6 +72,9 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
       switch (event.type) {
         case "play":
           router.push("/play");
+          break;
+        case "blog":
+          router.push("/blog");
           break;
         case "guide":
           open("guide");
@@ -177,6 +179,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
       return;
     }
     if (
+      action === "blog" ||
       action === "play" ||
       action === "guide" ||
       action === "cat" ||
@@ -345,6 +348,9 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
                     {chapters[key]} <Icon name="arrow" />
                   </button>
                 ))}
+                <Link href="/blog">
+                  Blog <Icon name="arrow" />
+                </Link>
               </div>
               <div className="entry-links">
                 <button onClick={() => open("settings")}>World settings</button>
@@ -426,7 +432,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
               {entries[key]}
             </section>
           ))}
-          <a href="/play">3D playground</a>
+          <Link href="/blog">Blog</Link> · <a href="/play">3D playground</a>
         </section>
       </noscript>
     </main>

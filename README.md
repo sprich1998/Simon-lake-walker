@@ -27,3 +27,28 @@ Visit `/?worldDebug` in development to inspect hitboxes, coordinates, camera,
 animation state and frame rate. World settings includes per-effect switches in this mode.
 
 The text CV is available at `/cv`. The separate Three.js playground is at `/play`.
+
+## Writing a blog post
+
+Add one Markdown file to `src/content/blog/`. A file named `a-day-at-the-workshop.md`
+gets its own page at `/blog/a-day-at-the-workshop`. The directory at `/blog`
+lists posts newest first. Rebuild the site to publish new or edited files.
+
+```markdown
+---
+title: A day at the workshop
+date: 2026-12-10
+subtitle: Notes from the workbench.
+cover: /blog/workshop.webp
+coverAlt: A sketchbook on the workbench.
+---
+
+Opening paragraph.
+
+## A closer look
+
+![A drawing in the sketchbook](/blog/sketch.webp)
+```
+
+Only the title and date are required. Use lowercase filenames with hyphens.
+Place local images in `public/blog/` and reference them as `/blog/filename.webp`.

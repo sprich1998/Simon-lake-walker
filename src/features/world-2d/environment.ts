@@ -34,7 +34,7 @@ export class Environment {
     this.time += delta;
     this.wind =
       Math.sin(this.time * 0.73) * 0.65 + Math.sin(this.time * 1.61) * 0.35;
-    const target = Number(this.hover === "adventure" || this.hover === "fire");
+    const target = Number(this.hover === "blog" || this.hover === "fire");
     this.fire += (target - this.fire) * (1 - Math.exp(-delta * 4));
   }
 }
@@ -253,7 +253,7 @@ export function environmentObjects(
       update(e) {
         music.setSize(58);
         music.alpha =
-          e.hover === "creativity" ? 0.24 + 0.11 * Math.sin(e.time * 4) : 0;
+          e.hover === "creation" ? 0.24 + 0.11 * Math.sin(e.time * 4) : 0;
       },
     },
     particles(texture, "fireflies"),

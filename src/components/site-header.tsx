@@ -8,11 +8,11 @@ export function SiteHeader() {
         {site.name}
       </Link>
       <nav className="flex gap-5 text-sm text-muted">
-        <Link
-          href="/work"
-          className="transition-colors hover:text-foreground"
-        >
+        <Link href="/work" className="transition-colors hover:text-foreground">
           Work
+        </Link>
+        <Link href="/blog" className="transition-colors hover:text-foreground">
+          Blog
         </Link>
         <Link href="/play" className="transition-colors hover:text-foreground">
           Play

@@ -163,7 +163,8 @@ export class WorldEngine {
     } else if (action === "cat" || action === "pet") {
       if (!this.env.reduced) this.companions?.interact(action);
       this.callbacks.event({ type: action });
-    } else if (action === "guide") this.callbacks.event({ type: "guide" });
+    } else if (action === "guide" || action === "blog")
+      this.callbacks.event({ type: action });
     else this.callbacks.event({ type: "chapter", chapter: action });
   }
 

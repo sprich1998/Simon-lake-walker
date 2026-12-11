@@ -77,7 +77,7 @@ export function Entry({ chapter }: { chapter: Chapter }) {
           </div>
         </>
       );
-    case "creativity":
+    case "creation":
       return (
         <>
           <h3>The sky playground</h3>
@@ -95,21 +95,6 @@ export function Entry({ chapter }: { chapter: Chapter }) {
             A guitar, a keyboard and an open sketchbook share a corner of the
             village.
           </p>
-        </>
-      );
-    case "adventure":
-      return (
-        <>
-          <h3>From the fireside</h3>
-          <p>
-            Follow the stone path past the campfire to the castle on the ridge.
-            It leads to an island you can explore on foot or from the sky.
-          </p>
-          <div className="entry-links">
-            <Link href="/play" prefetch={false}>
-              Explore the island →
-            </Link>
-          </div>
         </>
       );
   }
