@@ -26,7 +26,7 @@ Edit landmarks, hit areas, effects placement and quality presets in
 Visit `/?worldDebug` in development to inspect hitboxes, coordinates, camera,
 animation state and frame rate. World settings includes per-effect switches in this mode.
 
-The text CV is available at `/cv`. The separate Three.js playground is at `/play`.
+The text CV is available at `/cv`. The lantern village is at `/playground`. Use WASD to walk, drag to orbit, scroll to zoom, C to detach the camera, and R to return to the opening view. Touch screens have a movement joystick and pinch zoom. The sky island is at `/play`.
 
 ## Writing a blog post
 

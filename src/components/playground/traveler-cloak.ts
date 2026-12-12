@@ -4,7 +4,7 @@ import {
 
 // Both fabrics are cut as open panels. The longer linen tails frame the legs
 // through the front opening, while the mantle falls to an off-center back point.
-export function makeTravelCloak(map: Texture, layer: "wool" | "linen") {
+export function makeTravelCloak(map: Texture, layer: "wool" | "linen", fullLength = false) {
   const positions: number[] = [];
   const uv: number[] = [];
   const indices: number[] = [];
@@ -23,16 +23,18 @@ export function makeTravelCloak(map: Texture, layer: "wool" | "linen") {
       const fold = 0.022*Math.cos(8*a + 1.2*t) + 0.015*Math.sin(5*a - 1.7*t);
       const point = Math.max(0, 1 - Math.abs(a - 0.64) / 1.65);
       const fringe = 0.017*Math.cos(33*a) + 0.011*Math.sin(75*a);
-      const hem = linen
+      const hem = fullLength
+        ? .13 + .13*(1-back) + .039*Math.cos(4*a) + fringe*.43
+        : linen
         ? 0.52 + 0.095*Math.cos(3*a + 0.6) + 0.06*Math.sin(a) + fringe
         : 0.91 - 0.31*point + 0.045*Math.sin(3*a) + fringe*0.6;
       const rx = 0.135 + 0.123*spread + (linen ? 0.105 : 0.17)*t + fold*t;
       const rz = 0.115 + 0.052*spread + (linen ? 0.055 : 0.095)*t + fold*t;
       const inset = linen ? 0.88 : 1;
       positions.push(
-        rx * Math.sin(a) * inset + 0.035*t*t,
+        rx * Math.sin(a) * inset * (fullLength ? .92+.41*t : 1) + (fullLength ? -.11 : .035)*t*t,
         1.5 + (hem - 1.5)*t,
-        rz * Math.cos(a) * inset + (linen ? 0.07 : 0.11)*t*t*back,
+        rz * Math.cos(a) * inset + (fullLength ? .19 : linen ? 0.07 : 0.11)*t*t*back,
       );
       uv.push(u, 1-t);
 

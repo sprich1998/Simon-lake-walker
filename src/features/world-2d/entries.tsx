@@ -80,13 +80,13 @@ export function Entry({ chapter }: { chapter: Chapter }) {
     case "creation":
       return (
         <>
-          <h3>The sky playground</h3>
+          <h3>The village playground</h3>
           <p>
-            A playable 3D world built with React Three Fiber and Three.js. Walk
-            through the village, then take flight to see it from above.
+            Walk the lantern-lit paths between the workshops and the observatory,
+            or explore the village with a free camera.
           </p>
           <div className="entry-links">
-            <Link href="/play" prefetch={false}>
+            <Link href="/playground" prefetch={false}>
               Visit the playground →
             </Link>
           </div>

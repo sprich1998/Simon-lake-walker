@@ -14,8 +14,8 @@ export function SiteHeader() {
         <Link href="/blog" className="transition-colors hover:text-foreground">
           Blog
         </Link>
-        <Link href="/play" className="transition-colors hover:text-foreground">
-          Play
+        <Link href="/playground" className="transition-colors hover:text-foreground">
+          Playground
         </Link>
       </nav>
     </header>

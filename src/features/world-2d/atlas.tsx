@@ -72,7 +72,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
     (event: WorldEvent) => {
       switch (event.type) {
         case "play":
-          router.push("/play");
+          router.push("/playground");
           break;
         case "blog":
           router.push("/blog");
@@ -383,7 +383,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
                     <button onClick={() => open("settings")}>World settings</button>
                     <a href="/cv">CV →</a>
                     <Link href="/work">Work index →</Link>
-                    <a href="/play">3D playground →</a>
+                    <a href="/playground">3D playground →</a>
                   </div>
                   <div className="companion-actions">
                     <button
@@ -461,7 +461,7 @@ export function Atlas({ entries }: { entries: Record<Chapter, ReactNode> }) {
               {entries[key]}
             </section>
           ))}
-          <Link href="/blog">Blog</Link> · <a href="/play">3D playground</a>
+          <Link href="/blog">Blog</Link> · <a href="/playground">3D playground</a>
         </section>
       </noscript>
     </main>

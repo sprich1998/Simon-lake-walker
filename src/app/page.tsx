@@ -7,7 +7,7 @@ import "@/features/world-2d/atlas.css";
 export const metadata: Metadata = {
   title: "Simon’s Atlas",
   description:
-    "Explore the illustrated portfolio of Simon (Cheuk Hei Li), a Melbourne product engineer. Discover projects, experience, creative work and a playable 3D island.",
+    "Explore the illustrated portfolio of Simon (Cheuk Hei Li), a Melbourne product engineer. Discover projects, experience, creative work and a walkable 3D village.",
 };
 
 export default function Home() {
