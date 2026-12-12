@@ -1,6 +1,6 @@
 import * as T from "three";
-import { makeTravelCloak } from "@/components/playground/traveler-cloak";
-import { makeTraveler } from "@/components/playground/traveler";
+import { makeTravelCloak } from "@/test3d/traveler/traveler-cloak";
+import { makeTraveler } from "@/test3d/traveler/traveler";
 import { atmosphere } from "./atmosphere";
 import { buildVillage } from "./buildings";
 import { controller, type Controls } from "./controller";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PlaygroundLoader } from "@/components/playground/playground-loader";
+import { PlaygroundLoader } from "@/test3d/play/playground-loader";
 
 export const metadata: Metadata = { title: { absolute: "Play" } };
 

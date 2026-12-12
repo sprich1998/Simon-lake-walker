@@ -1,6 +1,6 @@
 import { MathUtils } from "three";
 import { LANDING_SECONDS, type Flight } from "./flight";
-import type { makeTraveler } from "./traveler";
+import type { makeTraveler } from "../traveler/traveler";
 
 export function poseFlight(rig: ReturnType<typeof makeTraveler>, flight: Flight, time: number) {
   const { launchProgress, bank, flare } = flight;

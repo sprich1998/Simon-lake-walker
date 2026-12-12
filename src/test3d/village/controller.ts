@@ -8,7 +8,7 @@ import {
   spawn,
 } from "./layout";
 import { localX, type Footprint } from "./geometry";
-import type { makeTraveler } from "@/components/playground/traveler";
+import type { makeTraveler } from "@/test3d/traveler/traveler";
 
 export type Controls = {
   free: boolean;

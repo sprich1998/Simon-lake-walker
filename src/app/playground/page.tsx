@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Village } from "@/features/village/village";
+import { Village } from "@/test3d/village/village";
 
 export const metadata: Metadata = {
   title: "Playground",

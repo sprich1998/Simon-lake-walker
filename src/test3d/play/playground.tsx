@@ -10,7 +10,7 @@ import { poseFlight } from "./flight-animation";
 import { Lake } from "./lake";
 import { PortfolioBuildings } from "./portfolio-buildings";
 import { createRunAnimation, type Footfall, recordFootfall, RUN_SPEED } from "./run-animation";
-import { makeTraveler } from "./traveler";
+import { makeTraveler } from "../traveler/traveler";
 
 const MOVEMENT_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "Space", "KeyC"]);
 

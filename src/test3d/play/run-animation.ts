@@ -1,5 +1,5 @@
 import { MathUtils, Vector3 } from "three";
-import type { makeTraveler } from "./traveler";
+import type { makeTraveler } from "../traveler/traveler";
 
 export type Footfall = { count: number; x: number; z: number };
 export function recordFootfall(footfall: Footfall, position: Vector3) {
